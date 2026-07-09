@@ -1,0 +1,151 @@
+import React, { useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
+import { Card } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Label } from '../../components/ui/label';
+import { Alert, AlertDescription, AlertTitle } from '../../components/ui/alert';
+import { api, errMsg } from '../../lib/api';
+import { useAuth } from '../../lib/store';
+import { toast } from 'sonner';
+import { KeyRound, Smartphone } from 'lucide-react';
+
+export default function AuthPage({ portal = 'customer' }) {
+  const { login, refreshMe } = useAuth();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = params.get('next') || (portal === 'vendor' ? '/vendor' : portal === 'admin' ? '/admin' : '/');
+
+  const [mode, setMode] = useState('login');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [phone, setPhone] = useState('');
+  const [otp, setOtp] = useState('');
+  const [devOtp, setDevOtp] = useState(null);
+  const [otpSent, setOtpSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const done = async (data) => {
+    login(data.access_token, data.user);
+    await refreshMe();
+    toast.success(`Welcome, ${data.user.name}!`);
+    navigate(next);
+  };
+
+  const submitEmail = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const { data } = mode === 'login'
+        ? await api.post('/auth/login', { email, password })
+        : await api.post('/auth/register', { name, email, password, phone: phone || null });
+      await done(data);
+    } catch (err) { toast.error(errMsg(err)); } finally { setBusy(false); }
+  };
+
+  const sendOtp = async () => {
+    if (phone.replace(/\D/g, '').length < 10) { toast.error('Enter a valid 10-digit phone'); return; }
+    setBusy(true);
+    try {
+      const { data } = await api.post('/auth/otp/send', { phone });
+      setOtpSent(true);
+      setDevOtp(data.dev_otp);
+      toast.success('OTP generated');
+    } catch (err) { toast.error(errMsg(err)); } finally { setBusy(false); }
+  };
+
+  const verifyOtp = async () => {
+    setBusy(true);
+    try {
+      const { data } = await api.post('/auth/otp/verify', { phone, otp, name: name || null });
+      await done(data);
+    } catch (err) { toast.error(errMsg(err)); } finally { setBusy(false); }
+  };
+
+  return (
+    <div className="mx-auto max-w-md py-8">
+      <div className="mb-6 text-center">
+        <h1 className="font-display text-2xl font-bold">
+          {portal === 'vendor' ? 'DailyPro Partner' : 'Welcome to DailyCart'}
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {portal === 'vendor' ? 'Login or create an account to manage your business' : 'Local stores & services, one account'}
+        </p>
+      </div>
+
+      <Card className="rounded-2xl p-5">
+        <Tabs defaultValue="email" data-testid="auth-tabs">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger data-testid="auth-email-tab" value="email" className="gap-1.5"><KeyRound className="h-4 w-4" /> Email</TabsTrigger>
+            <TabsTrigger data-testid="auth-otp-tab" value="otp" className="gap-1.5"><Smartphone className="h-4 w-4" /> Phone OTP</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="email" className="mt-4">
+            <form onSubmit={submitEmail} className="space-y-3">
+              {mode === 'register' && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="name">Full name</Label>
+                  <Input id="name" data-testid="auth-name-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" required minLength={2} />
+                </div>
+              )}
+              <div className="space-y-1.5">
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" data-testid="auth-email-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="password">Password</Label>
+                <Input id="password" data-testid="auth-password-input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required minLength={6} />
+              </div>
+              {mode === 'register' && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="phone">Phone (optional)</Label>
+                  <Input id="phone" data-testid="auth-phone-optional-input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit mobile" />
+                </div>
+              )}
+              <Button data-testid="auth-submit-button" type="submit" className="w-full" disabled={busy}>
+                {busy ? 'Please wait…' : mode === 'login' ? 'Login' : 'Create account'}
+              </Button>
+            </form>
+            <p className="mt-3 text-center text-sm text-muted-foreground">
+              {mode === 'login' ? "New to DailyCart?" : 'Already have an account?'}{' '}
+              <button data-testid="auth-switch-mode-button" className="font-semibold text-[hsl(var(--primary))]" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
+                {mode === 'login' ? 'Create account' : 'Login'}
+              </button>
+            </p>
+          </TabsContent>
+
+          <TabsContent value="otp" className="mt-4 space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="otp-phone">Phone number</Label>
+              <Input id="otp-phone" data-testid="auth-phone-input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit mobile" disabled={otpSent} />
+            </div>
+            {!otpSent ? (
+              <Button data-testid="auth-send-otp-button" className="w-full" onClick={sendOtp} disabled={busy}>Send OTP</Button>
+            ) : (
+              <>
+                {devOtp && (
+                  <Alert data-testid="auth-dev-otp-alert" className="border-[hsl(var(--trust))] bg-[hsl(var(--trust-soft))]">
+                    <AlertTitle className="text-sm text-[hsl(var(--trust-soft-foreground))]">Dev mode — your OTP: <span className="font-mono text-base font-bold">{devOtp}</span></AlertTitle>
+                    <AlertDescription className="text-xs text-[hsl(var(--trust-soft-foreground))]/80">SMS delivery isn’t enabled yet, so we show the code here.</AlertDescription>
+                  </Alert>
+                )}
+                <div className="space-y-1.5">
+                  <Label htmlFor="otp-code">Enter OTP</Label>
+                  <Input id="otp-code" data-testid="auth-otp-input" value={otp} onChange={(e) => setOtp(e.target.value)} placeholder="6-digit code" maxLength={6} className="text-center font-mono text-lg tracking-[0.5em]" />
+                </div>
+                <Button data-testid="auth-verify-otp-button" className="w-full" onClick={verifyOtp} disabled={busy || otp.length !== 6}>Verify & continue</Button>
+                <button className="w-full text-center text-xs text-muted-foreground underline" onClick={() => { setOtpSent(false); setOtp(''); setDevOtp(null); }}>Change number</button>
+              </>
+            )}
+          </TabsContent>
+        </Tabs>
+      </Card>
+
+      <p className="mt-4 text-center text-xs text-muted-foreground">
+        Demo: customer@dailycart.in / Demo@123 · admin@dailycart.in / Admin@123
+      </p>
+    </div>
+  );
+}

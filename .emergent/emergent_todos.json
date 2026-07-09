@@ -13,23 +13,23 @@
   },
   {
     "content": "Phase 2: Design guidelines via design_agent",
-    "status": "in_progress"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Frontend — Customer portal (location, discovery, cart, checkout, orders, bookings, auth)",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Frontend — Vendor portal (orders/jobs queues, inventory, services, availability, earnings)",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Phase 2: Frontend — Admin portal (dashboard, KYC, vendors, oversight, disputes)",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "content": "Phase 2: End-to-end testing via testing_agent_v3 + fix all bugs",
-    "status": "pending"
+    "status": "in_progress"
   },
   {
     "content": "Phase 3: Hardening (authz scoping, idempotency, review constraints, audit) + test",

@@ -24,7 +24,7 @@ IMG = {
     "eggs": "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=400&q=60",
     "tea": "https://images.unsplash.com/photo-1594631252845-29fc4cc8cde9?w=400&q=60",
     "sugar": "https://images.unsplash.com/photo-1581441363689-1f3c3c414635?w=400&q=60",
-    "dal": "https://images.unsplash.com/photo-1585996950364-1e56288a1f8a?w=400&q=60",
+    "dal": "https://images.unsplash.com/photo-1610725664285-7c57e6eeac3f?w=400&q=60",
     "salt": "https://images.unsplash.com/photo-1518110925495-5fe2fda0442c?w=400&q=60",
     "biscuit": "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=400&q=60",
     "soap": "https://images.unsplash.com/photo-1600857544200-b2f666a9a2ec?w=400&q=60",
@@ -39,7 +39,7 @@ IMG = {
     "plumber": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=600&q=60",
     "electrician": "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=600&q=60",
     "cleaning": "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=600&q=60",
-    "ac": "https://images.unsplash.com/photo-1631545806609-24040d63d4c6?w=600&q=60",
+    "ac": "https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=600&q=60",
     "beauty": "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=600&q=60",
     "appliance": "https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=600&q=60",
 }
