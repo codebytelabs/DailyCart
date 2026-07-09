@@ -31,9 +31,20 @@ dist/
 dist
 
 # Environment files (comprehensive coverage)
-
+.env
+.env.*
+!.env.example
 *token.json*
 *credentials.json*
+
+# Local leftovers / caches (not part of FARM app)
+apps/
+services/
+packages/
+.graphify_*
+graphify-out/
+backend/.venv/
+frontend/node_modules/
 
 # Logs and debug files
 npm-debug.log*

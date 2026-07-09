@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { api, inr } from '../../lib/api';
 import { useAuth, useCart, useLocationCtx } from '../../lib/store';
 import { cn } from '../../lib/utils';
+import { Thumb } from '../shared/thumb';
 
 function LocationPicker() {
   const { location, setLocation } = useLocationCtx();
@@ -41,20 +42,22 @@ function LocationPicker() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button data-testid="location-picker-button" className="flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-sm font-medium shadow-sm transition-colors hover:bg-accent">
-          <MapPin className="h-4 w-4 text-[hsl(var(--primary))]" />
+        <button type="button" data-testid="location-picker-button" aria-label={`Delivery location: ${location.name}`}
+          className="flex items-center gap-1.5 rounded-full border bg-card px-3 py-1.5 text-sm font-medium shadow-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <MapPin className="h-4 w-4 text-[hsl(var(--primary))]" aria-hidden />
           <span className="max-w-[120px] truncate">{location.name}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 p-3">
-        <Button data-testid="location-picker-use-gps-button" variant="outline" size="sm" className="mb-2 w-full justify-start gap-2" onClick={useGps}>
-          <Crosshair className="h-4 w-4 text-[hsl(var(--trust))]" /> Use my current location
+        <p className="mb-2 text-xs font-medium text-muted-foreground">Choose delivery city</p>
+        <Button type="button" data-testid="location-picker-use-gps-button" variant="outline" size="sm" className="mb-2 w-full justify-start gap-2" onClick={useGps}>
+          <Crosshair className="h-4 w-4 text-[hsl(var(--trust))]" aria-hidden /> Use my current location
         </Button>
-        <Input data-testid="location-picker-search-input" placeholder="Search city…" value={q} onChange={(e) => setQ(e.target.value)} className="mb-2" />
-        <div className="max-h-56 space-y-1 overflow-y-auto">
+        <Input data-testid="location-picker-search-input" placeholder="Search city…" value={q} onChange={(e) => setQ(e.target.value)} className="mb-2" aria-label="Search cities" />
+        <div className="max-h-56 space-y-1 overflow-y-auto" role="listbox" aria-label="Cities">
           {filtered.map((c) => (
-            <button key={c.id} data-testid="location-picker-city-option"
-              className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-sm hover:bg-accent"
+            <button type="button" key={c.id} data-testid="location-picker-city-option" role="option"
+              className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() => { setLocation({ name: c.name, lat: c.lat, lng: c.lng }); setOpen(false); }}>
               <span>{c.name}</span>
               <span className="text-xs text-muted-foreground">{c.state}</span>
@@ -93,18 +96,18 @@ export function CartDrawer({ children }) {
               <Separator className="mb-2" />
               {g.items.map(({ product, qty }) => (
                 <div key={product.id} className="flex items-center gap-2 py-1.5">
-                  {product.image && <img src={product.image} alt="" className="h-10 w-10 rounded-lg object-cover" />}
+                  <Thumb src={product.image} alt={product.name} className="h-10 w-10 shrink-0 rounded-lg" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm">{product.name}</p>
                     <p className="text-xs text-muted-foreground">{product.unit} · {inr(product.price)}</p>
                   </div>
                   <div className="flex items-center gap-1 rounded-full border px-1">
-                    <button data-testid="product-qty-decrement-button" className="p-1" onClick={() => dec(product.id)}><Minus className="h-3.5 w-3.5" /></button>
-                    <span className="w-5 text-center text-sm font-semibold">{qty}</span>
-                    <button data-testid="product-qty-increment-button" className="p-1" onClick={() => add(product)}><Plus className="h-3.5 w-3.5" /></button>
+                    <button type="button" data-testid="product-qty-decrement-button" aria-label={`Decrease ${product.name}`} className="p-1" onClick={() => dec(product.id)}><Minus className="h-3.5 w-3.5" aria-hidden /></button>
+                    <span className="w-5 text-center text-sm font-semibold tabular-nums" aria-live="polite">{qty}</span>
+                    <button type="button" data-testid="product-qty-increment-button" aria-label={`Increase ${product.name}`} className="p-1" onClick={() => add(product)}><Plus className="h-3.5 w-3.5" aria-hidden /></button>
                   </div>
-                  <button aria-label="Remove item" className="p-1 text-muted-foreground hover:text-destructive" onClick={() => remove(product.id)}>
-                    <Trash2 className="h-4 w-4" />
+                  <button type="button" aria-label={`Remove ${product.name}`} className="p-1 text-muted-foreground hover:text-destructive" onClick={() => remove(product.id)}>
+                    <Trash2 className="h-4 w-4" aria-hidden />
                   </button>
                 </div>
               ))}
@@ -145,28 +148,28 @@ export default function CustomerLayout() {
           </Link>
           <LocationPicker />
           <div className="ml-auto flex items-center gap-2">
-            <button data-testid="universal-search-open-button" aria-label="Search"
+            <button type="button" data-testid="universal-search-open-button" aria-label="Open search"
               onClick={() => navigate('/search')}
-              className="hidden items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-sm text-muted-foreground shadow-sm hover:bg-accent md:flex">
-              <Search className="h-4 w-4" /> Search ‘milk’, ‘AC repair’…
+              className="hidden items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-sm text-muted-foreground shadow-sm hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex">
+              <Search className="h-4 w-4" aria-hidden /> Search ‘milk’, ‘AC repair’…
             </button>
             <CartDrawer>
-              <Button data-testid="cart-drawer-open-button" variant="outline" size="icon" className="relative rounded-full" aria-label="Cart">
-                <ShoppingCart className="h-5 w-5" />
+              <Button type="button" data-testid="cart-drawer-open-button" variant="outline" size="icon" className="relative rounded-full" aria-label={count > 0 ? `Cart, ${count} items` : 'Cart'}>
+                <ShoppingCart className="h-5 w-5" aria-hidden />
                 {count > 0 && (
-                  <span data-testid="cart-count-badge" className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[hsl(var(--primary))] px-1 text-[10px] font-bold text-white">{count}</span>
+                  <span data-testid="cart-count-badge" className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[hsl(var(--primary))] px-1 text-[10px] font-bold tabular-nums text-white">{count}</span>
                 )}
               </Button>
             </CartDrawer>
             {user ? (
-              <Button variant="ghost" size="icon" className="rounded-full" aria-label="Account" onClick={() => navigate('/account')}>
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[hsl(var(--accent))] text-sm font-bold text-[hsl(var(--accent-foreground))]">
+              <Button type="button" variant="ghost" size="icon" className="rounded-full" aria-label="Account" onClick={() => navigate('/account')}>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[hsl(var(--accent))] text-sm font-bold text-[hsl(var(--accent-foreground))]" aria-hidden>
                   {user.name?.[0]?.toUpperCase() || 'U'}
                 </span>
               </Button>
             ) : (
-              <Button data-testid="header-login-button" size="sm" className="gap-1.5" onClick={() => navigate('/auth')}>
-                <LogIn className="h-4 w-4" /> Login
+              <Button type="button" data-testid="header-login-button" size="sm" className="gap-1.5" onClick={() => navigate('/auth')}>
+                <LogIn className="h-4 w-4" aria-hidden /> Login
               </Button>
             )}
           </div>
@@ -177,15 +180,15 @@ export default function CustomerLayout() {
         <Outlet />
       </main>
 
-      <nav data-testid="bottom-nav" className="fixed bottom-0 inset-x-0 z-50 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:hidden">
+      <nav data-testid="bottom-nav" aria-label="Primary" className="fixed bottom-0 inset-x-0 z-50 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:hidden">
         <div className="mx-auto flex h-16 max-w-lg items-stretch">
           {navItems.map(({ to, icon: Icon, label, testid }) => {
-            const active = pathname === to;
+            const active = to === '/' ? pathname === '/' : pathname.startsWith(to);
             return (
-              <Link key={to} to={to} data-testid={testid}
+              <Link key={to} to={to} data-testid={testid} aria-current={active ? 'page' : undefined}
                 className={cn('flex flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors',
                   active ? 'text-[hsl(var(--primary))]' : 'text-muted-foreground')}>
-                <Icon className="h-5 w-5" />
+                <Icon className="h-5 w-5" aria-hidden />
                 {label}
               </Link>
             );

@@ -8,6 +8,7 @@ import { api, inr } from '../../lib/api';
 import { useCart, useLocationCtx } from '../../lib/store';
 import { StoreCard, ServiceVendorCard } from './Home';
 import { CardSkeletons, EmptyState, RatingPill, DistanceChip } from '../../components/shared/bits';
+import { Thumb } from '../../components/shared/thumb';
 import { toast } from 'sonner';
 
 export default function SearchPage() {
@@ -88,7 +89,7 @@ export default function SearchPage() {
               const qty = items[p.id]?.qty || 0;
               return (
                 <Card key={p.id} data-testid="product-tile" className="overflow-hidden rounded-xl">
-                  <div className="h-24 bg-muted">{p.image && <img src={p.image} alt="" className="h-full w-full object-cover" loading="lazy" />}</div>
+                  <Thumb src={p.image} alt={p.name} className="h-24 w-full" />
                   <div className="space-y-1 p-3">
                     <p className="truncate text-sm font-medium">{p.name}</p>
                     <p className="text-xs text-muted-foreground">{p.unit} · {p.store_name}</p>
@@ -118,7 +119,7 @@ export default function SearchPage() {
           <div className="space-y-2">
             {services.map((s) => (
               <Card key={s.id} data-testid="service-result-card" className="flex cursor-pointer items-center gap-3 rounded-xl p-3 transition-shadow hover:shadow-md" onClick={() => navigate(`/book/${s.id}`)}>
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-muted">{s.image && <img src={s.image} alt="" className="h-full w-full object-cover" loading="lazy" />}</div>
+                <Thumb src={s.image} alt={s.name} className="h-14 w-14 shrink-0 rounded-lg" tone="serve" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{s.name}</p>
                   <p className="truncate text-xs text-muted-foreground">{s.vendor_name} · {s.duration_minutes} min</p>

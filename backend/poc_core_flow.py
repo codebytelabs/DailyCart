@@ -11,7 +11,7 @@
 import sys
 import requests
 
-BASE = "http://localhost:8001/api"
+BASE = "http://localhost:8000/api"
 FAILED = []
 
 
@@ -75,11 +75,16 @@ def main():
     anon = requests.post(f"{BASE}/orders/checkout", json={"items": [], "address": {"line": "x", "city": "y"}})
     check("anonymous checkout 401", anon.status_code == 401)
 
-    # --- 3. multi-store checkout
-    store_a, store_b = d_hyd["stores"][0], d_hyd["stores"][1]
-    prods_a = requests.get(f"{BASE}/stores/{store_a['id']}").json()["products"]
-    prods_b = requests.get(f"{BASE}/stores/{store_b['id']}").json()["products"]
-    check("store products", len(prods_a) >= 5 and len(prods_b) >= 5)
+    # --- 3. multi-store checkout (skip stores with empty catalogs, e.g. newly approved KYC)
+    stocked = []
+    for s in d_hyd["stores"]:
+        prods = requests.get(f"{BASE}/stores/{s['id']}").json().get("products") or []
+        if len(prods) >= 5:
+            stocked.append((s, prods))
+        if len(stocked) >= 2:
+            break
+    check("store products", len(stocked) >= 2)
+    (store_a, prods_a), (store_b, prods_b) = stocked[0], stocked[1]
 
     cart = {"items": [
         {"product_id": prods_a[0]["id"], "qty": 2},

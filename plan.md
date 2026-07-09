@@ -157,11 +157,11 @@
 
 ---
 ## STATUS LOG (updated by agent)
-- Phase 1 POC: PASSED (poc_core_flow.py, 50+ checks, green twice on fresh DB)
-- Phase 2 Build: COMPLETE — backend (7 modules, geo 2dsphere, JWT auth email+OTP dev mode) + 3 portals (37 frontend files)
-- Phase 2/3 Testing: iteration_1 (95%, 0 critical), iteration_2 (deep flows), custom E2E /tmp/e2e_full.py 21/21 PASS
-  - All 11 user stories verified: multi-store checkout split, booking slots, vendor status machines, KYC gate, reviews->rating, disputes, oversight GMV, location-aware discovery (Hyderabad vs Pune)
-  - iteration_2 "failures" were test artifacts (verified false positives via local playwright)
-- Seed: 8 cities (6 with supply), 12 stores, 198 products, 12 service pros, 42 services; images verified 200 OK
-- Demo creds in /app/memory/test_credentials.md
-- REMAINING: Phase 4 UI/UX enterprise polish + final regression
+- Phase 1 POC: PASSED (poc_core_flow.py, green on :8000)
+- Phase 2 Build: COMPLETE — backend (7 modules, geo 2dsphere, JWT auth email+OTP) + 3 portals
+- Phase 2/3 Testing: iteration_1/2 + scripts/uat_e2e_validate.py **35/35 PASS**
+- Phase 4 UI/UX: COMPLETE — Emergent badge removed; booking slot + vendor advance UX fixed; layout/a11y polish; README
+- UAT: READY — see docs/UAT_READY.md
+- Seed: multi-city India catalog + demo accounts
+- Demo creds: customer@ / vendor.mart@ / vendor.service@ / admin@ (see README)
+- REMAINING (pilot): SMS OTP, Razorpay, prod deploy — not blockers for UAT

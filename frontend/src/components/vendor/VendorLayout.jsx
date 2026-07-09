@@ -23,9 +23,9 @@ function KycGate({ vendor }) {
             : `Thanks for registering “${vendor.name}”. Our team is verifying your details — you’ll go live once approved (usually within 24 hours).`}
         </p>
         <div className="mt-5 flex justify-center gap-2">
-          <Button variant="outline" onClick={() => navigate('/')}>Browse as customer</Button>
-          <Button variant="ghost" className="gap-1.5 text-destructive" onClick={() => { logout(); navigate('/vendor/auth'); }}>
-            <LogOut className="h-4 w-4" /> Logout
+          <Button type="button" variant="outline" onClick={() => navigate('/')}>Browse as customer</Button>
+          <Button type="button" variant="ghost" className="gap-1.5 text-destructive" onClick={() => { logout(); navigate('/vendor/auth'); }}>
+            <LogOut className="h-4 w-4" aria-hidden /> Logout
           </Button>
         </div>
       </Card>
@@ -57,30 +57,30 @@ export default function VendorLayout() {
     <div className="portal-vendor min-h-screen bg-background">
       <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
         <div className="flex items-center gap-3 px-4 py-3">
-          <Link to="/vendor" className="flex items-center gap-1.5 font-display text-lg font-bold">
-            <Store className="h-5 w-5 text-[hsl(var(--primary))]" />
+          <Link to="/vendor" className="flex items-center gap-1.5 font-display text-lg font-bold tracking-tight">
+            <Store className="h-5 w-5 text-[hsl(var(--primary))]" aria-hidden />
             Daily<span className="text-[hsl(var(--primary))]">Pro</span>
           </Link>
-          <span className="hidden truncate rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground sm:block">{vendor.name}</span>
+          <span className="hidden max-w-[200px] truncate rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground sm:inline-block" title={vendor.name}>{vendor.name}</span>
           <div className="ml-auto flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={() => navigate('/')}>Customer app</Button>
-            <Button data-testid="vendor-logout-button" variant="outline" size="sm" className="gap-1.5" onClick={() => { logout(); navigate('/vendor/auth'); }}>
-              <LogOut className="h-4 w-4" /> Logout
+            <Button type="button" variant="ghost" size="sm" onClick={() => navigate('/')}>Customer app</Button>
+            <Button type="button" data-testid="vendor-logout-button" variant="outline" size="sm" className="gap-1.5" onClick={() => { logout(); navigate('/vendor/auth'); }}>
+              <LogOut className="h-4 w-4" aria-hidden /> Logout
             </Button>
           </div>
         </div>
       </header>
 
       <div className="flex">
-        <aside className="sticky top-[57px] hidden h-[calc(100vh-57px)] w-52 shrink-0 border-r bg-card md:block">
-          <nav className="space-y-1 p-3">
+        <aside className="sticky top-[57px] hidden h-[calc(100vh-57px)] w-48 shrink-0 border-r bg-card md:block">
+          <nav aria-label="Vendor" className="space-y-0.5 p-2">
             {nav.map(({ to, icon: Icon, label, end }) => {
               const active = end ? pathname === to : pathname.startsWith(to);
               return (
-                <Link key={to} to={to} data-testid={`vendor-nav-${label.toLowerCase()}`}
-                  className={cn('flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                <Link key={to} to={to} data-testid={`vendor-nav-${label.toLowerCase()}`} aria-current={active ? 'page' : undefined}
+                  className={cn('flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors',
                     active ? 'bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))]' : 'text-muted-foreground hover:bg-muted')}>
-                  <Icon className="h-4 w-4" /> {label}
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden /> {label}
                 </Link>
               );
             })}
@@ -88,18 +88,17 @@ export default function VendorLayout() {
         </aside>
 
         <main className="min-w-0 flex-1 p-4 md:p-6">
-          {/* mobile nav */}
-          <div className="mb-4 flex gap-2 overflow-x-auto no-scrollbar md:hidden">
+          <nav aria-label="Vendor sections" className="mb-4 flex gap-2 overflow-x-auto no-scrollbar md:hidden">
             {nav.map(({ to, label, end }) => {
               const active = end ? pathname === to : pathname.startsWith(to);
               return (
-                <Link key={to} to={to}
-                  className={cn('shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium', active ? 'border-transparent bg-[hsl(var(--primary))] text-white' : 'bg-card')}>
+                <Link key={to} to={to} aria-current={active ? 'page' : undefined}
+                  className={cn('shrink-0 rounded-lg border px-3 py-1.5 text-sm font-medium', active ? 'border-transparent bg-[hsl(var(--primary))] text-white' : 'bg-card')}>
                   {label}
                 </Link>
               );
             })}
-          </div>
+          </nav>
           <Outlet />
         </main>
       </div>

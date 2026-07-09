@@ -29,8 +29,12 @@ export default function JobsQueue() {
   const advance = async (job, status) => {
     setBusyId(job.id);
     try {
-      await api.patch(`/vendor/jobs/${job.id}/status`, { status });
+      const { data: updated } = await api.patch(`/vendor/jobs/${job.id}/status`, { status });
       toast.success(`Job ${job.booking_no} → ${label(status)}`);
+      setJobs((prev) => (prev || []).map((j) => (j.id === job.id ? updated : j)));
+      if (filter !== 'all' && filter !== status && status !== 'declined') {
+        setFilter(status);
+      }
       load();
     } catch (e) { toast.error(errMsg(e)); } finally { setBusyId(null); }
   };

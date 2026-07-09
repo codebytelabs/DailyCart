@@ -10,14 +10,23 @@ import { useAuth, useLocationCtx } from '../../lib/store';
 import { toast } from 'sonner';
 import { Clock, CheckCircle2, CalendarDays } from 'lucide-react';
 import { EmptyState } from '../../components/shared/bits';
+import { Thumb } from '../../components/shared/thumb';
+
+function localISO(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
 
 function nextDays(n = 7) {
   const out = [];
   for (let i = 0; i < n; i++) {
     const d = new Date();
+    d.setHours(12, 0, 0, 0); // noon local — avoid UTC day skew
     d.setDate(d.getDate() + i);
     out.push({
-      iso: d.toISOString().slice(0, 10),
+      iso: localISO(d),
       day: d.toLocaleDateString('en-IN', { weekday: 'short' }),
       date: d.getDate(),
       label: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : null,
@@ -33,7 +42,8 @@ export default function BookService() {
   const { location } = useLocationCtx();
   const days = useMemo(() => nextDays(7), []);
   const [data, setData] = useState(null);
-  const [date, setDate] = useState(days[0].iso);
+  // Default tomorrow — today often has past slots; clearer first paint for booking
+  const [date, setDate] = useState(days[1]?.iso || days[0].iso);
   const [slots, setSlots] = useState(null);
   const [time, setTime] = useState(null);
   const [addressLine, setAddressLine] = useState('');
@@ -98,9 +108,7 @@ export default function BookService() {
   return (
     <div className="mx-auto max-w-lg space-y-5 py-5">
       <Card className="flex items-center gap-3 rounded-xl p-3">
-        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
-          {service.image && <img src={service.image} alt="" className="h-full w-full object-cover" />}
-        </div>
+        <Thumb src={service.image} alt={service.name} className="h-16 w-16 shrink-0 rounded-lg" tone="serve" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold">{service.name}</p>
           <p className="text-xs text-muted-foreground">{vendor?.name}</p>
@@ -127,15 +135,27 @@ export default function BookService() {
         {!slots ? <Skeleton className="h-20 rounded-xl" /> : slots.length === 0 ? (
           <p className="text-sm text-muted-foreground">No slots available this day.</p>
         ) : (
-          <div className="grid grid-cols-3 gap-2">
-            {slots.map((s) => (
-              <button key={s.time} data-testid="service-booking-slot-chip" disabled={!s.available}
-                onClick={() => setTime(s.time)}
-                className={`rounded-xl border px-2 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${time === s.time ? 'border-transparent bg-[hsl(var(--serve))] text-white' : 'bg-card hover:bg-accent'}`}>
-                {s.time}
-              </button>
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-3 gap-2">
+              {slots.map((s) => (
+                <button
+                  key={s.time}
+                  type="button"
+                  data-testid="service-booking-slot-chip"
+                  data-available={s.available ? 'true' : 'false'}
+                  disabled={!s.available}
+                  onClick={() => s.available && setTime(s.time)}
+                  className={`rounded-xl border px-2 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${time === s.time ? 'border-transparent bg-[hsl(var(--serve))] text-white' : 'bg-card hover:bg-accent'}`}
+                >
+                  {s.time}
+                  {!s.available && <span className="mt-0.5 block text-[10px] font-normal opacity-80">Booked</span>}
+                </button>
+              ))}
+            </div>
+            {slots.every((s) => !s.available) && (
+              <p className="mt-2 text-sm text-muted-foreground">All slots taken this day — try another date.</p>
+            )}
+          </>
         )}
       </section>
 

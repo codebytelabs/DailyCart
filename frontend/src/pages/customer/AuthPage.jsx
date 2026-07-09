@@ -64,14 +64,20 @@ export default function AuthPage({ portal = 'customer' }) {
     } catch (err) { toast.error(errMsg(err)); } finally { setBusy(false); }
   };
 
+  const demoHint = portal === 'admin'
+    ? { email: 'admin@dailycart.in', password: 'Admin@123', note: 'Ops console' }
+    : portal === 'vendor'
+      ? { email: 'vendor.mart@dailycart.in', password: 'Demo@123', note: 'Mart partner (or vendor.service@…)' }
+      : { email: 'customer@dailycart.in', password: 'Demo@123', note: 'Customer app' };
+
   return (
     <div className="mx-auto max-w-md py-8">
       <div className="mb-6 text-center">
         <h1 className="font-display text-2xl font-bold">
-          {portal === 'vendor' ? 'DailyPro Partner' : 'Welcome to DailyCart'}
+          {portal === 'vendor' ? 'DailyPro Partner' : portal === 'admin' ? 'DailyCart Ops' : 'Welcome to DailyCart'}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {portal === 'vendor' ? 'Login or create an account to manage your business' : 'Local stores & services, one account'}
+          {portal === 'vendor' ? 'Login or create an account to manage your business' : portal === 'admin' ? 'Sign in with an admin account' : 'Local stores & services, one account'}
         </p>
       </div>
 
@@ -110,7 +116,7 @@ export default function AuthPage({ portal = 'customer' }) {
             </form>
             <p className="mt-3 text-center text-sm text-muted-foreground">
               {mode === 'login' ? "New to DailyCart?" : 'Already have an account?'}{' '}
-              <button data-testid="auth-switch-mode-button" className="font-semibold text-[hsl(var(--primary))]" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
+              <button type="button" data-testid="auth-switch-mode-button" className="font-semibold text-[hsl(var(--primary))]" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
                 {mode === 'login' ? 'Create account' : 'Login'}
               </button>
             </p>
@@ -122,12 +128,12 @@ export default function AuthPage({ portal = 'customer' }) {
               <Input id="otp-phone" data-testid="auth-phone-input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit mobile" disabled={otpSent} />
             </div>
             {!otpSent ? (
-              <Button data-testid="auth-send-otp-button" className="w-full" onClick={sendOtp} disabled={busy}>Send OTP</Button>
+              <Button type="button" data-testid="auth-send-otp-button" className="w-full" onClick={sendOtp} disabled={busy}>Send OTP</Button>
             ) : (
               <>
                 {devOtp && (
                   <Alert data-testid="auth-dev-otp-alert" className="border-[hsl(var(--trust))] bg-[hsl(var(--trust-soft))]">
-                    <AlertTitle className="text-sm text-[hsl(var(--trust-soft-foreground))]">Dev mode — your OTP: <span className="font-mono text-base font-bold">{devOtp}</span></AlertTitle>
+                    <AlertTitle className="text-sm text-[hsl(var(--trust-soft-foreground))]">Dev mode — your OTP: <span className="font-mono text-base font-bold tabular-nums">{devOtp}</span></AlertTitle>
                     <AlertDescription className="text-xs text-[hsl(var(--trust-soft-foreground))]/80">SMS delivery isn’t enabled yet, so we show the code here.</AlertDescription>
                   </Alert>
                 )}
@@ -135,17 +141,20 @@ export default function AuthPage({ portal = 'customer' }) {
                   <Label htmlFor="otp-code">Enter OTP</Label>
                   <Input id="otp-code" data-testid="auth-otp-input" value={otp} onChange={(e) => setOtp(e.target.value)} placeholder="6-digit code" maxLength={6} className="text-center font-mono text-lg tracking-[0.5em]" />
                 </div>
-                <Button data-testid="auth-verify-otp-button" className="w-full" onClick={verifyOtp} disabled={busy || otp.length !== 6}>Verify & continue</Button>
-                <button className="w-full text-center text-xs text-muted-foreground underline" onClick={() => { setOtpSent(false); setOtp(''); setDevOtp(null); }}>Change number</button>
+                <Button type="button" data-testid="auth-verify-otp-button" className="w-full" onClick={verifyOtp} disabled={busy || otp.length !== 6}>Verify & continue</Button>
+                <button type="button" className="w-full text-center text-xs text-muted-foreground underline" onClick={() => { setOtpSent(false); setOtp(''); setDevOtp(null); }}>Change number</button>
               </>
             )}
           </TabsContent>
         </Tabs>
       </Card>
 
-      <p className="mt-4 text-center text-xs text-muted-foreground">
-        Demo: customer@dailycart.in / Demo@123 · admin@dailycart.in / Admin@123
-      </p>
+      <div data-testid="auth-demo-hint" className="mt-4 rounded-xl border border-dashed bg-muted/40 px-3 py-2.5 text-center">
+        <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Demo · {demoHint.note}</p>
+        <p className="mt-0.5 font-mono text-xs tabular-nums text-foreground">
+          {demoHint.email} <span className="text-muted-foreground">/</span> {demoHint.password}
+        </p>
+      </div>
     </div>
   );
 }

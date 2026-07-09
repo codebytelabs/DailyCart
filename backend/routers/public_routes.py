@@ -181,14 +181,24 @@ async def service_slots(service_id: str, date: str):
         raise HTTPException(status_code=400, detail="Date must be YYYY-MM-DD")
     weekday = WEEKDAYS[d.weekday()]
     availability = (vendor or {}).get("availability") or {}
-    slots = availability.get(weekday, DEFAULT_SLOTS)
+    slots = availability.get(weekday) or DEFAULT_SLOTS
+    if not slots:
+        slots = DEFAULT_SLOTS
     # remove already-booked slots for that vendor+date
     booked = await db.bookings.find({
         "vendor_id": svc["vendor_id"], "slot_date": date,
         "status": {"$nin": ["cancelled", "declined", "completed"]},
     }).to_list(50)
     taken = {b["slot_time"] for b in booked}
-    return {"date": date, "slots": [{"time": t, "available": t not in taken} for t in slots]}
+    today = datetime.now().strftime("%Y-%m-%d")
+    now_hm = datetime.now().strftime("%H:%M")
+    out = []
+    for t in slots:
+        available = t not in taken
+        if date == today and t <= now_hm:
+            available = False
+        out.append({"time": t, "available": available})
+    return {"date": date, "slots": out}
 
 
 @router.get("/vendors/{vendor_id}/reviews")

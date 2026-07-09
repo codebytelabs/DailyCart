@@ -6,6 +6,7 @@ import { Skeleton } from '../../components/ui/skeleton';
 import { Separator } from '../../components/ui/separator';
 import { api, inr } from '../../lib/api';
 import { RatingPill, VerifiedBadge, EmptyState } from '../../components/shared/bits';
+import { Thumb } from '../../components/shared/thumb';
 import { Wrench, Clock, Star } from 'lucide-react';
 
 export default function ServiceVendorDetail() {
@@ -31,7 +32,7 @@ export default function ServiceVendorDetail() {
   return (
     <div className="space-y-5 py-5">
       <Card className="overflow-hidden rounded-2xl">
-        <div className="h-32 bg-muted md:h-44">{vendor.image && <img src={vendor.image} alt="" className="h-full w-full object-cover" />}</div>
+        <Thumb src={vendor.image} alt={vendor.name} className="h-32 w-full md:h-44" tone="serve" />
         <div className="space-y-2 p-4">
           <div className="flex flex-wrap items-center gap-2">
             <h1 data-testid="vendor-name-heading" className="text-xl font-bold">{vendor.name}</h1>
@@ -50,9 +51,7 @@ export default function ServiceVendorDetail() {
         <div className="space-y-2">
           {services.filter((s) => s.is_available).map((s) => (
             <Card key={s.id} data-testid="service-card" className="flex items-center gap-3 rounded-xl p-3">
-              <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
-                {s.image && <img src={s.image} alt="" className="h-full w-full object-cover" loading="lazy" />}
-              </div>
+              <Thumb src={s.image} alt={s.name} className="h-16 w-16 shrink-0 rounded-lg" tone="serve" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">{s.name}</p>
                 <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{s.description}</p>

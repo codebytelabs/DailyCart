@@ -29,8 +29,13 @@ export default function OrdersQueue() {
   const advance = async (order, status) => {
     setBusyId(order.id);
     try {
-      await api.patch(`/vendor/orders/${order.id}/status`, { status });
+      const { data: updated } = await api.patch(`/vendor/orders/${order.id}/status`, { status });
       toast.success(`Order ${order.order_no} → ${label(status)}`);
+      // Keep row visible after status change (filter follow) — fixes "advance vanished" UX
+      setOrders((prev) => (prev || []).map((o) => (o.id === order.id ? updated : o)));
+      if (filter !== 'all' && filter !== status && status !== 'rejected') {
+        setFilter(status);
+      }
       load();
     } catch (e) { toast.error(errMsg(e)); } finally { setBusyId(null); }
   };

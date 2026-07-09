@@ -1,6 +1,5 @@
 import React from 'react';
 import { Star, MapPin, BadgeCheck, ShoppingBag } from 'lucide-react';
-import { Badge } from '../ui/badge';
 import { Skeleton } from '../ui/skeleton';
 import { Button } from '../ui/button';
 import { cn } from '../../lib/utils';
@@ -59,7 +58,7 @@ const STATUS_STYLES = {
 export const label = (s) => (s || '').replaceAll('_', ' ').replace(/^\w/, (c) => c.toUpperCase());
 
 export const StatusBadge = ({ status }) => (
-  <span data-testid="status-badge" className={cn('inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize', STATUS_STYLES[status] || 'bg-muted text-muted-foreground')}>
+  <span data-testid="status-badge" className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize tracking-wide', STATUS_STYLES[status] || 'bg-muted text-muted-foreground')}>
     {label(status)}
   </span>
 );
@@ -69,40 +68,43 @@ export function StatusTimeline({ flow, history, current, terminal }) {
   const reachedIdx = flow.indexOf(current);
   const isTerminalBad = ['cancelled', 'rejected', 'declined'].includes(current);
   return (
-    <div data-testid="order-status-timeline" className="relative pl-8">
+    <ol data-testid="order-status-timeline" className="relative list-none pl-8" aria-label="Status progress">
       {flow.map((step, i) => {
         const done = !isTerminalBad && reachedIdx >= i;
+        const currentStep = !isTerminalBad && reachedIdx === i;
         const at = histMap[step]?.at;
         return (
-          <div key={step} data-testid="order-status-step" className="relative pb-5 last:pb-0">
-            {i < flow.length - 1 && <span className="absolute -left-[26px] top-4 bottom-0 w-px bg-border" />}
+          <li key={step} data-testid="order-status-step" className="relative pb-5 last:pb-0" aria-current={currentStep ? 'step' : undefined}>
+            {i < flow.length - 1 && (
+              <span className={cn('absolute -left-[26px] top-4 bottom-0 w-px', done && reachedIdx > i ? 'bg-[hsl(var(--primary))]' : 'bg-border')} aria-hidden />
+            )}
             <span className={cn('absolute -left-8 top-1 flex h-4 w-4 items-center justify-center rounded-full border-2',
-              done ? 'border-[hsl(var(--primary))] bg-[hsl(var(--primary))]' : 'border-border bg-background')} />
+              done ? 'border-[hsl(var(--primary))] bg-[hsl(var(--primary))]' : 'border-border bg-background')} aria-hidden />
             <p className={cn('text-sm font-medium leading-4', done ? 'text-foreground' : 'text-muted-foreground')}>{label(step)}</p>
-            {at && <p className="mt-0.5 text-xs text-muted-foreground">{new Date(at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</p>}
-          </div>
+            {at && <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">{new Date(at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</p>}
+          </li>
         );
       })}
       {isTerminalBad && (
-        <div className="relative">
-          <span className="absolute -left-8 top-1 flex h-4 w-4 rounded-full border-2 border-red-500 bg-red-500" />
+        <li className="relative">
+          <span className="absolute -left-8 top-1 flex h-4 w-4 rounded-full border-2 border-red-500 bg-red-500" aria-hidden />
           <p className="text-sm font-medium text-red-600">{label(current)}</p>
-        </div>
+        </li>
       )}
-    </div>
+    </ol>
   );
 }
 
 export function EmptyState({ icon: Icon = ShoppingBag, title, subtitle, actionLabel, onAction }) {
   return (
-    <div data-testid="empty-state" className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-card px-6 py-12 text-center">
+    <div data-testid="empty-state" role="status" className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-card px-6 py-12 text-center">
       <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-        <Icon className="h-6 w-6 text-muted-foreground" />
+        <Icon className="h-6 w-6 text-muted-foreground" aria-hidden />
       </div>
-      <h3 className="text-base font-semibold">{title}</h3>
+      <h3 className="font-display text-base font-semibold">{title}</h3>
       {subtitle && <p className="mt-1 max-w-xs text-sm text-muted-foreground">{subtitle}</p>}
       {actionLabel && (
-        <Button data-testid="empty-state-primary-action" onClick={onAction} className="mt-4">{actionLabel}</Button>
+        <Button type="button" data-testid="empty-state-primary-action" onClick={onAction} className="mt-4">{actionLabel}</Button>
       )}
     </div>
   );

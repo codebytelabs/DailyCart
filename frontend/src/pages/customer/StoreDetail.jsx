@@ -6,6 +6,7 @@ import { Skeleton } from '../../components/ui/skeleton';
 import { api, inr } from '../../lib/api';
 import { useCart } from '../../lib/store';
 import { RatingPill, VerifiedBadge, EmptyState } from '../../components/shared/bits';
+import { Thumb } from '../../components/shared/thumb';
 import { Store } from 'lucide-react';
 
 export default function StoreDetail() {
@@ -39,7 +40,7 @@ export default function StoreDetail() {
   return (
     <div className="space-y-5 py-5">
       <Card className="overflow-hidden rounded-2xl">
-        <div className="h-32 bg-muted md:h-44">{store.image && <img src={store.image} alt="" className="h-full w-full object-cover" />}</div>
+        <Thumb src={store.image} alt={store.name} className="h-32 w-full md:h-44" />
         <div className="space-y-2 p-4">
           <div className="flex flex-wrap items-center gap-2">
             <h1 data-testid="store-name-heading" className="text-xl font-bold">{store.name}</h1>
@@ -76,8 +77,8 @@ export default function StoreDetail() {
             const out = p.stock_qty <= 0 || !p.is_available;
             return (
               <Card key={p.id} data-testid="product-tile" className="overflow-hidden rounded-xl">
-                <div className="relative h-28 bg-muted">
-                  {p.image && <img src={p.image} alt="" className="h-full w-full object-cover" loading="lazy" />}
+                <div className="relative h-28">
+                  <Thumb src={p.image} alt={p.name} className="h-28 w-full" />
                   {p.stock_qty > 0 && p.stock_qty < 10 && (
                     <span className="absolute left-2 top-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Only {p.stock_qty} left</span>
                   )}
