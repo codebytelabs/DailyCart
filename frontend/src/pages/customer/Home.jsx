@@ -87,6 +87,11 @@ export default function Home() {
     <div className="space-y-8 py-5">
       {/* hero */}
       <section className="hero-mart grain relative overflow-hidden rounded-2xl border p-6 md:p-10">
+        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-2/5 md:block">
+          <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&q=60" alt="Local market"
+            className="h-full w-full object-cover [mask-image:linear-gradient(to_right,transparent,black_40%)]" loading="lazy" />
+        </div>
+        <div className="relative">
         <h1 className="max-w-md text-2xl font-bold tracking-tight md:text-4xl">
           Everything local, <span className="text-[hsl(var(--primary))]">delivered</span> & <span className="text-[hsl(var(--serve))]">fixed</span>
         </h1>
@@ -97,6 +102,7 @@ export default function Home() {
           className="mt-4 flex w-full max-w-md items-center gap-2 rounded-xl border bg-card px-4 py-3 text-sm text-muted-foreground shadow-sm transition-shadow hover:shadow-md">
           <Search className="h-4 w-4" /> Search for ‘milk’, ‘AC repair’, ‘atta’…
         </button>
+        </div>
       </section>
 
       {/* categories */}

@@ -154,3 +154,14 @@
 - A vendor can: accept + fulfill orders/jobs; inventory/services manageable.
 - Admin can: KYC approve/reject + activate/deactivate vendors; oversee live counts/GMV; resolve disputes.
 - After UI/UX uplift: the experience is enterprise-grade, cohesive, fast, and trustworthy.
+
+---
+## STATUS LOG (updated by agent)
+- Phase 1 POC: PASSED (poc_core_flow.py, 50+ checks, green twice on fresh DB)
+- Phase 2 Build: COMPLETE — backend (7 modules, geo 2dsphere, JWT auth email+OTP dev mode) + 3 portals (37 frontend files)
+- Phase 2/3 Testing: iteration_1 (95%, 0 critical), iteration_2 (deep flows), custom E2E /tmp/e2e_full.py 21/21 PASS
+  - All 11 user stories verified: multi-store checkout split, booking slots, vendor status machines, KYC gate, reviews->rating, disputes, oversight GMV, location-aware discovery (Hyderabad vs Pune)
+  - iteration_2 "failures" were test artifacts (verified false positives via local playwright)
+- Seed: 8 cities (6 with supply), 12 stores, 198 products, 12 service pros, 42 services; images verified 200 OK
+- Demo creds in /app/memory/test_credentials.md
+- REMAINING: Phase 4 UI/UX enterprise polish + final regression

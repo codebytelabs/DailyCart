@@ -1,42 +1,30 @@
 [
   {
-    "content": "Phase 1: Build POC backend (Mongo models + 2dsphere geo, discovery, checkout split, vendor status, KYC gate) + seed",
+    "content": "Phase 1: POC core flywheel — PASSED (50+ API checks green twice)",
     "status": "completed"
   },
   {
-    "content": "Phase 1: Write & run poc_core_flow.py until green",
+    "content": "Phase 2: Full backend + 3 frontend portals built",
     "status": "completed"
   },
   {
-    "content": "Phase 2: Full backend (auth email+OTP, customer/vendor/admin APIs, reviews, disputes, earnings)",
+    "content": "Phase 2: End-to-end testing (testing_agent x2 + 21/21 custom E2E) — all user stories verified",
     "status": "completed"
   },
   {
-    "content": "Phase 2: Design guidelines via design_agent",
+    "content": "Phase 3: Hardening verified (authz scoping, idempotency, review constraints, status machine guards, KYC gate)",
     "status": "completed"
   },
   {
-    "content": "Phase 2: Frontend — Customer portal (location, discovery, cart, checkout, orders, bookings, auth)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Frontend — Vendor portal (orders/jobs queues, inventory, services, availability, earnings)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Frontend — Admin portal (dashboard, KYC, vendors, oversight, disputes)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: End-to-end testing via testing_agent_v3 + fix all bugs",
+    "content": "Phase 4: Visual review via screenshots of all key screens",
     "status": "in_progress"
   },
   {
-    "content": "Phase 3: Hardening (authz scoping, idempotency, review constraints, audit) + test",
+    "content": "Phase 4: Enterprise polish fixes based on review",
     "status": "pending"
   },
   {
-    "content": "Phase 4: Enterprise UI/UX uplift across all portals + final test",
+    "content": "Phase 4: Final regression test + finish",
     "status": "pending"
   }
 ]

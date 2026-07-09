@@ -5,13 +5,22 @@ import { Skeleton } from '../ui/skeleton';
 import { Button } from '../ui/button';
 import { cn } from '../../lib/utils';
 
-export const RatingPill = ({ rating, count }) => (
-  <span data-testid="rating-pill" className="inline-flex items-center gap-1 rounded-full bg-[hsl(var(--serve-soft))] px-2 py-0.5 text-xs font-semibold text-[hsl(var(--serve-soft-foreground))]">
-    <Star className="h-3 w-3 fill-current" />
-    {Number(rating || 0).toFixed(1)}
-    {count ? <span className="font-normal text-muted-foreground">({count})</span> : null}
-  </span>
-);
+export const RatingPill = ({ rating, count }) => {
+  if (!count && !rating) {
+    return (
+      <span data-testid="rating-pill" className="inline-flex items-center gap-1 rounded-full bg-[hsl(var(--trust-soft))] px-2 py-0.5 text-xs font-semibold text-[hsl(var(--trust-soft-foreground))]">
+        New
+      </span>
+    );
+  }
+  return (
+    <span data-testid="rating-pill" className="inline-flex items-center gap-1 rounded-full bg-[hsl(var(--serve-soft))] px-2 py-0.5 text-xs font-semibold text-[hsl(var(--serve-soft-foreground))]">
+      <Star className="h-3 w-3 fill-current" />
+      {Number(rating || 0).toFixed(1)}
+      {count ? <span className="font-normal text-muted-foreground">({count})</span> : null}
+    </span>
+  );
+};
 
 export const DistanceChip = ({ km }) => (
   km === undefined || km === null ? null : (
